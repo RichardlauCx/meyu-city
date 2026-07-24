@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const API = import.meta.env.VITE_API_URL || '/api/v1'
 
@@ -390,12 +390,18 @@ function ModuleAnalytics({ token }) {
   const [module, setModule] = useState('smart_roads')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const requestIdRef = useRef(0)
 
   const load = () => {
     setError('')
+    const requestId = ++requestIdRef.current
     api(token, `/modules/${module}/analytics`)
-      .then(setData)
-      .catch((e) => setError(e.message))
+      .then((res) => {
+        if (requestId === requestIdRef.current) setData(res)
+      })
+      .catch((e) => {
+        if (requestId === requestIdRef.current) setError(e.message)
+      })
   }
 
   useEffect(() => {
