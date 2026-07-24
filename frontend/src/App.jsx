@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const API = import.meta.env.VITE_API_URL || '/api/v1'
 
@@ -7,6 +7,15 @@ const ROLES = {
   Staff: 'staff-token',
   Public: 'public-token',
   Partner: 'partner-token',
+}
+
+const MODULES = {
+  area_governance: 'Area Governance',
+  parking: 'Parking',
+  public_safety: 'Public Safety',
+  smart_roads: 'Smart Roads',
+  gov_services: 'Gov Services',
+  religious_multicultural: 'Religious & Multicultural',
 }
 
 async function api(token, path, options = {}) {
@@ -244,12 +253,11 @@ function PublicReport({ token }) {
             value={form.module}
             onChange={(e) => setForm({ ...form, module: e.target.value })}
           >
-            <option value="area_governance">Area Governance</option>
-            <option value="parking">Parking</option>
-            <option value="public_safety">Public Safety</option>
-            <option value="smart_roads">Smart Roads</option>
-            <option value="gov_services">Gov Services</option>
-            <option value="religious_multicultural">Religious & Multicultural</option>
+            {Object.entries(MODULES).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -378,9 +386,64 @@ function PartnerResources({ token }) {
   )
 }
 
+function ModuleAnalytics({ token }) {
+  const [module, setModule] = useState('smart_roads')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const requestIdRef = useRef(0)
+
+  const load = () => {
+    setError('')
+    const requestId = ++requestIdRef.current
+    api(token, `/modules/${module}/analytics`)
+      .then((res) => {
+        if (requestId === requestIdRef.current) setData(res)
+      })
+      .catch((e) => {
+        if (requestId === requestIdRef.current) setError(e.message)
+      })
+  }
+
+  useEffect(() => {
+    load()
+  }, [token, module])
+
+  return (
+    <div>
+      <div className="card" style={{ marginBottom: '1rem', display: 'flex', gap: '0.5rem' }}>
+        <select value={module} onChange={(e) => setModule(e.target.value)}>
+          {Object.entries(MODULES).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+        <button onClick={load}>Refresh</button>
+      </div>
+      {error && <div className="card" style={{ color: 'var(--danger)' }}>{error}</div>}
+      {data && (
+        <>
+          <h3>{MODULES[data.module] || data.module}</h3>
+          <p>
+            <strong>Total events:</strong> {data.total_events}
+          </p>
+          <div className="grid">
+            {Object.entries(data.by_status || {}).map(([k, v]) => (
+              <div className="card" key={k}>
+                <h4>{k}</h4>
+                <p>{v}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 function RoleTabs({ role, tab, setTab }) {
   const tabs = {
-    'Gov Admin': ['Overview', 'Events', 'Audit Logs'],
+    'Gov Admin': ['Overview', 'Events', 'Module Analytics', 'Audit Logs'],
     Staff: ['My Tasks', 'Events'],
     Public: ['Report', 'Feedback'],
     Partner: ['Resources'],
@@ -442,6 +505,7 @@ function App() {
         <RoleTabs role={role} tab={tab} setTab={setTab} />
         {role === 'Gov Admin' && tab === 'Overview' && <Dashboard token={token} />}
         {role === 'Gov Admin' && tab === 'Events' && <Events token={token} />}
+        {role === 'Gov Admin' && tab === 'Module Analytics' && <ModuleAnalytics token={token} />}
         {role === 'Gov Admin' && tab === 'Audit Logs' && <AuditLogs token={token} />}
         {role === 'Staff' && tab === 'My Tasks' && <StaffTasks token={token} />}
         {role === 'Staff' && tab === 'Events' && <Events token={token} />}
