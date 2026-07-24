@@ -1,0 +1,29 @@
+initialize:
+  - uses: github.com/actions/setup-python@v5
+    with:
+      python-version: "3.10"
+  - uses: github.com/actions/setup-node@v4
+    with:
+      node-version: "20"
+  - run: |
+      cd /home/ubuntu/repos/meyu-city
+      python3 -m venv .venv
+      source .venv/bin/activate
+      pip install -e .
+  - run: |
+      cd /home/ubuntu/repos/meyu-city/frontend
+      npm install
+
+maintenance:
+  - run: |
+      cd /home/ubuntu/repos/meyu-city
+      source .venv/bin/activate
+      pip install -e .
+  - run: |
+      cd /home/ubuntu/repos/meyu-city/frontend
+      npm install
+
+knowledge:
+  - "项目使用 FastAPI 后端（app/）和 React 前端（frontend/）。"
+  - "启动后端：source .venv/bin/activate && uvicorn app.main:app --reload --port 8000。"
+  - "启动前端：cd frontend && npm run dev -- --port 5173。"

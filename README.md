@@ -6,6 +6,8 @@ MEYU CITY 是一个**政府可控的 AI 城市响应与公共服务能力交付 
 
 ## 快速开始
 
+### 后端
+
 ```bash
 # 1. 创建虚拟环境并安装依赖
 python3 -m venv .venv
@@ -18,6 +20,18 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 # 3. 查看 API 文档
 open http://localhost:8000/docs
 ```
+
+### 前端
+
+```bash
+cd frontend
+source ~/.nvm/nvm.sh && nvm use 22   # 或任意 Node 22+
+npm install
+npm run dev
+# 打开 http://localhost:5173/
+```
+
+前端开发服务器已配置代理，所有 `/api` 请求自动转发到 `http://localhost:8000`。
 
 ## 默认测试 Token（仅开发环境）
 
@@ -35,7 +49,7 @@ open http://localhost:8000/docs
 
 ```
 meyu-city/
-├── app/
+├── app/                     # FastAPI 后端
 │   ├── main.py              # FastAPI 入口
 │   ├── database.py          # SQLAlchemy 数据库与 Session
 │   ├── models.py            # 核心数据模型
@@ -48,6 +62,10 @@ meyu-city/
 │       ├── events.py        # 事件生命周期 API
 │       ├── terminals.py     # 4 类终端角色 API
 │       └── modules.py       # 6 大业务模块 API
+├── frontend/                # React + Vite 前端
+│   ├── src/App.jsx          # 四终端统一界面
+│   └── vite.config.js       # 开发代理
+├── .devin/blueprint.yaml    # Devin 环境蓝图
 ├── pyproject.toml
 └── README.md
 ```
@@ -73,4 +91,5 @@ meyu-city/
 - 接入 PostgreSQL + PostGIS 以支持地理空间查询
 - 替换 `core/auth.py` 中的测试 Token 为政府统一身份认证
 - 增加 AI 服务层（分类、摘要、去重、多语言）
-- 前端 React 应用（Gov Admin / Staff / Public / Partner 四端）
+- 各模块业务表单与地图组件
+- 接入 MyGDX / MyDigital ID / 政府共享服务
